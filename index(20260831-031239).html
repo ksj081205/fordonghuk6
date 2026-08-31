@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="김동혁을 위한">
+  <meta name="theme-color" content="#f6f7f9">
+  <title>김동혁을 위한</title>
+
+  <style>
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    :root{
+      --bg:#f6f7f9;--card:#fff;--text:#1d232a;--muted:#7b8490;
+      --primary:#176b87;--border:#dde2e8;--ok:#159b63;--bad:#df4c4c;--sel:#2563eb
+    }
+    html,body{
+      margin:0;background:var(--bg);color:var(--text);
+      font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif
+    }
+    body{
+      min-height:100vh;
+      min-height:100dvh;
+      padding:
+        calc(18px + env(safe-area-inset-top))
+        calc(16px + env(safe-area-inset-right))
+        calc(28px + env(safe-area-inset-bottom))
+        calc(16px + env(safe-area-inset-left))
+    }
+    .wrap{max-width:640px;margin:auto}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+    h1{font-size:21px;margin:0;font-weight:800}
+    button{font:inherit;border:0;cursor:pointer}
+    .pick{
+      background:var(--primary);color:#fff;border-radius:12px;padding:11px 14px;font-weight:800
+    }
+    .card{
+      background:var(--card);border:1px solid var(--border);border-radius:22px;
+      padding:19px 20px;box-shadow:0 2px 9px rgba(0,0,0,.03)
+    }
+    .meta{
+      display:flex;justify-content:space-between;align-items:center;
+      font-size:13px;color:var(--primary);font-weight:800
+    }
+    #counter{color:var(--muted);font-weight:600}
+    #num{font-size:48px;line-height:1.05;font-weight:900;margin-top:12px;letter-spacing:-1px}
+    #page{margin-top:4px;color:var(--muted);font-size:16px}
+    .hint{margin:24px 2px 11px;color:var(--muted);font-size:14px}
+    #answers{display:grid;gap:8px;grid-template-columns:repeat(var(--count),1fr)}
+    .slotWrap{text-align:center;min-width:0}
+    .qlabel{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:5px}
+    .slot{
+      width:100%;height:61px;background:#fff;border:1px solid var(--border);
+      border-radius:14px;font-size:24px;font-weight:900;color:var(--text)
+    }
+    .slot.sel{border:2px solid var(--sel)}
+    .slot.ok{background:#f0fbf6;color:var(--ok);border-color:#a7e4c8}
+    .slot.bad{background:#fff3f3;color:var(--bad);border-color:#f1b7b7}
+    .mark{font-size:13px;font-weight:900;margin-top:6px;height:18px}
+    .mark.ok{color:var(--ok)} .mark.bad{color:var(--bad)}
+    #score{text-align:center;color:var(--muted);font-size:14px;font-weight:700;margin:13px 0 0}
+    .keypad{
+      display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:27px
+    }
+    .key{
+      height:59px;border-radius:15px;background:#fff;border:1px solid var(--border);
+      font-size:22px;font-weight:900;color:var(--primary);box-shadow:0 1px 3px rgba(0,0,0,.04)
+    }
+    .key:active{transform:scale(.97);background:#eef7fa}
+    .actions,.nav{
+      display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px
+    }
+    .outline{
+      height:46px;background:#fff;border:1px solid var(--border);
+      border-radius:13px;color:#525c67;font-weight:800
+    }
+    .nav{margin-top:25px}
+    .nav button{height:55px;border-radius:15px;font-weight:900;font-size:16px}
+    #prev{background:#fff;border:1px solid var(--border);color:#4d5661}
+    #next{background:var(--primary);color:#fff}
+    dialog{
+      border:0;border-radius:20px;width:min(92vw,500px);padding:0;
+      box-shadow:0 18px 60px rgba(0,0,0,.25)
+    }
+    dialog::backdrop{background:rgba(0,0,0,.35)}
+    .dlg{padding:19px}
+    .dlgTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .dlgTop b{font-size:18px}
+    .close{background:#eef1f4;border-radius:10px;width:38px;height:38px;font-size:20px}
+    #rowGrid{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:58vh;overflow:auto
+    }
+    .rowBtn{
+      height:46px;border-radius:12px;background:#f5f7f9;
+      border:1px solid var(--border);font-weight:800
+    }
+    .rowBtn.current{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+    @media (max-width:390px){
+      .card{padding:17px}
+      #num{font-size:43px}
+      .slot{height:57px;font-size:22px}
+      .key{height:55px}
+    }
+
+    @media (orientation:landscape){
+      body{
+        padding:
+          calc(12px + env(safe-area-inset-top))
+          calc(18px + env(safe-area-inset-right))
+          calc(14px + env(safe-area-inset-bottom))
+          calc(18px + env(safe-area-inset-left))
+      }
+      .wrap{max-width:1000px}
+      header{margin-bottom:8px}
+      h1{font-size:18px}
+      .pick{padding:8px 12px}
+      .card{padding:10px 16px;border-radius:16px}
+      .meta{font-size:12px}
+      #num{font-size:34px;margin-top:4px}
+      #page{font-size:13px;margin-top:1px}
+      .hint{margin:10px 2px 6px;font-size:12px}
+      #answers{gap:7px}
+      .qlabel{margin-bottom:3px}
+      .slot{height:46px;font-size:20px;border-radius:11px}
+      .mark{margin-top:2px;height:15px;font-size:12px}
+      #score{margin-top:5px;font-size:12px}
+      .keypad{margin-top:8px;gap:7px}
+      .key{height:42px;font-size:19px;border-radius:11px}
+      .actions{margin-top:7px}
+      .outline{height:38px;font-size:13px}
+      .nav{margin-top:8px}
+      .nav button{height:40px;font-size:14px}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <h1>김동혁을 위한</h1>
+      <button class="pick" id="pick">문제 선택</button>
+    </header>
+
+    <section class="card">
+      <div class="meta">
+        <span id="meta"></span>
+        <span id="counter"></span>
+      </div>
+      <div id="num"></div>
+      <div id="page"></div>
+    </section>
+
+    <div class="hint">답 칸을 누른 뒤 아래 숫자를 선택하세요.</div>
+    <div id="answers"></div>
+    <div id="score"></div>
+
+    <div class="keypad">
+      <button class="key" data-v="1">1</button>
+      <button class="key" data-v="2">2</button>
+      <button class="key" data-v="3">3</button>
+      <button class="key" data-v="4">4</button>
+      <button class="key" data-v="5">5</button>
+    </div>
+
+    <div class="actions">
+      <button class="outline" id="erase">선택 답 지우기</button>
+      <button class="outline" id="reset">현재 행 초기화</button>
+    </div>
+
+    <div class="nav">
+      <button id="prev">‹ 이전</button>
+      <button id="next">다음 ›</button>
+    </div>
+  </div>
+
+  <dialog id="dlg">
+    <div class="dlg">
+      <div class="dlgTop">
+        <b>문제 선택</b>
+        <button class="close" id="close">×</button>
+      </div>
+      <div id="rowGrid"></div>
+    </div>
+  </dialog>
+
+  <script>
+    const rows = [
+      {n:'057',p:'6~7',w:1,h:1,a:[1,2,2,3]},
+      {n:'058',p:'8~9',w:1,h:1,a:[5,3,2,2]},
+      {n:'059',p:'10~11',w:1,h:1,a:[4,5,2,5]},
+      {n:'060',p:'14~15',w:1,h:2,a:[3,5,4,1]},
+      {n:'061',p:'16~17',w:1,h:2,a:[4,4,3,1]},
+      {n:'062',p:'18~19',w:1,h:2,a:[5,5,2,3,1]},
+      {n:'063',p:'20~21',w:1,h:2,a:[5,3,1,4,2]},
+      {n:'064',p:'24~25',w:1,h:3,a:[1,4,2,5,3,5]},
+      {n:'065',p:'30~31',w:2,h:4,a:[4,1,4,3,2,4]},
+      {n:'066',p:'32~33',w:2,h:4,a:[1,2,3,4]},
+      {n:'067',p:'34~35',w:2,h:4,a:[4,4,3,3]},
+      {n:'068',p:'36~37',w:2,h:4,a:[1,3,4,3,2,3]},
+      {n:'069',p:'40~41',w:2,h:5,a:[3,1,4,4,5,4]},
+      {n:'070',p:'42~43',w:2,h:5,a:[4,5,3,2,1,2]},
+      {n:'071',p:'44~45',w:2,h:5,a:[3,3,3,2,2]},
+      {n:'072',p:'50~51',w:3,h:6,a:[5,3,1,1]},
+      {n:'073',p:'52~53',w:3,h:6,a:[2,3,1,5]},
+      {n:'074',p:'54~55',w:3,h:6,a:[3,1,4,2]},
+      {n:'075',p:'56~57',w:3,h:6,a:[1,2,4,2]},
+      {n:'076',p:'60~61',w:3,h:7,a:[3,3,5,5]},
+      {n:'077',p:'62~63',w:3,h:7,a:[2,1,1,4,2]}
+    ];
+
+    let idx = Number(localStorage.getItem('idx') || 0);
+    if (idx < 0 || idx >= rows.length) idx = 0;
+
+    let selected = 0;
+    const $ = id => document.getElementById(id);
+
+    const getEntered = r => {
+      try{
+        const v = JSON.parse(localStorage.getItem('ans_' + r.n) || '[]');
+        return Array.from({length:r.a.length},(_,i)=>Number(v[i] || 0));
+      }catch(e){
+        return Array(r.a.length).fill(0);
+      }
+    };
+
+    const saveEntered = (r,v) => {
+      localStorage.setItem('ans_' + r.n,JSON.stringify(v));
+    };
+
+    const render = () => {
+      const r = rows[idx];
+      const entered = getEntered(r);
+
+      if (selected >= r.a.length) selected = 0;
+
+      $('meta').textContent =
+        String(r.w).padStart(2,'0') + '주차 · Hard Core.' + r.h;
+      $('counter').textContent = (idx + 1) + ' / ' + rows.length;
+      $('num').textContent = r.n;
+      $('page').textContent = 'p. ' + r.p;
+
+      $('answers').style.setProperty('--count',r.a.length);
+      $('answers').innerHTML = '';
+
+      let filled = 0;
+      let correct = 0;
+
+      r.a.forEach((ans,i)=>{
+        const v = entered[i];
+
+        if(v){
+          filled++;
+          if(v === ans) correct++;
+        }
+
+        const wrap = document.createElement('div');
+        wrap.className = 'slotWrap';
+
+        const label = document.createElement('div');
+        label.className = 'qlabel';
+        label.textContent = (i + 1) + '번';
+
+        const btn = document.createElement('button');
+        btn.className =
+          'slot' +
+          (i === selected ? ' sel' : '') +
+          (v ? (v === ans ? ' ok' : ' bad') : '');
+        btn.textContent = v || '–';
+        btn.onclick = () => {
+          selected = i;
+          render();
+        };
+
+        const mark = document.createElement('div');
+        mark.className =
+          'mark' +
+          (v ? (v === ans ? ' ok' : ' bad') : '');
+        mark.textContent = v ? (v === ans ? 'O' : 'X') : '';
+
+        wrap.append(label,btn,mark);
+        $('answers').appendChild(wrap);
+      });
+
+      $('score').textContent =
+        filled
+          ? '입력 ' + filled + '/' + r.a.length + ' · 정답 ' + correct + '개'
+          : '';
+
+      $('prev').disabled = idx === 0;
+      $('prev').style.opacity = idx === 0 ? '.45' : '1';
+      $('next').textContent = idx === rows.length - 1 ? '처음으로 ↺' : '다음 ›';
+
+      buildPicker();
+    };
+
+    const enter = v => {
+      const r = rows[idx];
+      const e = getEntered(r);
+
+      e[selected] = v;
+      saveEntered(r,e);
+
+      let next = e.findIndex((x,i)=>i > selected && !x);
+      if(next < 0) next = e.findIndex(x=>!x);
+      if(next >= 0) selected = next;
+
+      render();
+    };
+
+    document.querySelectorAll('.key').forEach(b=>{
+      b.onclick = () => enter(Number(b.dataset.v));
+    });
+
+    $('erase').onclick = () => {
+      const r = rows[idx];
+      const e = getEntered(r);
+
+      e[selected] = 0;
+      saveEntered(r,e);
+      render();
+    };
+
+    $('reset').onclick = () => {
+      localStorage.removeItem('ans_' + rows[idx].n);
+      selected = 0;
+      render();
+    };
+
+    $('prev').onclick = () => {
+      if(idx > 0){
+        idx--;
+        selected = 0;
+        localStorage.setItem('idx',idx);
+        render();
+      }
+    };
+
+    $('next').onclick = () => {
+      idx = idx === rows.length - 1 ? 0 : idx + 1;
+      selected = 0;
+      localStorage.setItem('idx',idx);
+      render();
+    };
+
+    const dlg = $('dlg');
+
+    $('pick').onclick = () => dlg.showModal();
+    $('close').onclick = () => dlg.close();
+
+    const buildPicker = () => {
+      $('rowGrid').innerHTML = '';
+
+      rows.forEach((r,i)=>{
+        const b = document.createElement('button');
+        b.className = 'rowBtn' + (i === idx ? ' current' : '');
+        b.textContent = r.n;
+
+        b.onclick = () => {
+          idx = i;
+          selected = 0;
+          localStorage.setItem('idx',idx);
+          dlg.close();
+          render();
+        };
+
+        $('rowGrid').appendChild(b);
+      });
+    };
+
+    render();
+  </script>
+</body>
+</html>
